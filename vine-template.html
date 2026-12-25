@@ -423,6 +423,9 @@ const q = document.getElementById("q");
 const hint = document.getElementById("hint");
 const wipe = document.getElementById("wipe");
 let mode = "card";
+// the last binder page you looked at, so the Page tab returns there instead of page 1
+let lastPage = 1;
+try { lastPage = Math.min(PAGES, Math.max(1, +localStorage.getItem("vine.page") || 1)); } catch (e) {}
 
 const PLACEHOLDER = {card:"Card number or name", page:"Page number, 1 to 51"};
 const HINTS = {
@@ -436,7 +439,7 @@ function setMode(m){
   document.getElementById("tab-page").setAttribute("aria-selected", String(m === "page"));
   q.placeholder = PLACEHOLDER[m];
   hint.innerHTML = HINTS[m];
-  q.value = "";
+  q.value = (m === "page" && lastPage > 1) ? String(lastPage) : "";
   render();
 }
 
@@ -657,6 +660,11 @@ function render(){
 }
 function draw(){
   const r = parse(q.value);
+  const sp = shownPage();
+  if (sp && sp !== lastPage){
+    lastPage = sp;
+    try { localStorage.setItem("vine.page", String(sp)); } catch (e) {}
+  }
   wipe.hidden = !q.value;
   hint.hidden = !!q.value.trim();
   hint.innerHTML = HINTS[mode];
